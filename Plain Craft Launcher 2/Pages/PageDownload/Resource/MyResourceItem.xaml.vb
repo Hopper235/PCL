@@ -87,7 +87,7 @@ Public Class MyResourceItem
             AddHandler BtnFavorite.Click,
                 Sub()
                     Try
-                        Dim Added = ModFavorites.Toggle(Project)
+                        Dim Added = ModFavorites.Toggle(Project, Project.CategoryIds, Project.FilterVersions)
                         SetFavorite(Added)
                         Hint(If(Added, "已收藏 ", "已取消收藏 ") & Project.TranslatedName)
                         Changed()

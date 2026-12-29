@@ -172,7 +172,7 @@ Public Class ResourceSearcher
         Dim Storage = Request.Storage '避免其他线程对 Request.Storage 重新进行了赋值
 
         If Request.FavoritesOnly Then
-            Storage.Results = ModFavorites.SearchFavorites(Request)
+            Storage.Results = ModFavorites.SearchFavorites(Request, ResourceProject.Cache)
             Return
         End If
 

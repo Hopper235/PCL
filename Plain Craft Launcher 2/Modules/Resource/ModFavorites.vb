@@ -22,14 +22,14 @@ Friend Module ModFavorites
         End SyncLock
     End Function
 
-    Public Function Toggle(Project As ResourceProject) As Boolean
+    Public Function Toggle(Project As ResourceProject, Categories As List(Of String), Versions As List(Of String)) As Boolean
         SyncLock Gate
             Dim Updated = DirectCast(ReadStore().DeepClone(), JObject)
             Dim Added = Not Updated.Remove(Key(Project))
             If Added Then
                 Dim Data = Project.ToJson()
-                Data("Categories") = New JArray(Project.CategoryIds)
-                Data("Versions") = New JArray(If(Project.FilterVersions, New List(Of String)))
+                Data("Categories") = New JArray(Categories)
+                Data("Versions") = New JArray(If(Versions, New List(Of String)))
                 Updated(Key(Project)) = Data
             End If
             '写入成功后才改变内存状态。损坏或不可写的收藏文件不会被当成空列表覆盖。
@@ -39,7 +39,8 @@ Friend Module ModFavorites
         End SyncLock
     End Function
 
-    Public Function SearchFavorites(Request As ResourceSearcher.SearchRequest) As List(Of ResourceProject)
+    Public Function SearchFavorites(Request As ResourceSearcher.SearchRequest,
+                                    ProjectCache As Dictionary(Of String, ResourceProject)) As List(Of ResourceProject)
         Dim Snapshot As JObject
         SyncLock Gate
             Snapshot = ReadStore()
@@ -56,7 +57,7 @@ Friend Module ModFavorites
             End If
             If Request.GameVersion <> "" AndAlso Not Data("Versions").Values(Of String)().Contains(Request.GameVersion) Then Continue For
             Dim Project As ResourceProject = Nothing
-            If Not ResourceProject.Cache.TryGetValue(CStr(Data("Id")), Project) OrElse Project.Platform <> Platform Then Project = New ResourceProject(Data)
+            If Not ProjectCache.TryGetValue(CStr(Data("Id")), Project) OrElse Project.Platform <> Platform Then Project = New ResourceProject(Data)
             If Request.ModLoaders <> ModLoaders.None AndAlso (Request.ModLoaders And Project.ModLoaders) = ModLoaders.None Then Continue For
             If Query <> "" AndAlso Not $"{Project.RawName} {Project.TranslatedName} {Project.Slug} {Project.Id}".ContainsIgnoreCase(Query) Then Continue For
             Results.Add(Project)

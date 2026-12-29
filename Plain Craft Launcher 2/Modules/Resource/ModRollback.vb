@@ -28,8 +28,9 @@ Friend Class ModRollback
                 Throw
             End Try
             LoaderTaskbarAdd(Loader)
-            FrmMain.BtnExtraDownload.ShowRefresh()
-            FrmMain.BtnExtraDownload.Ribble()
+            Dim DownloadButton = DirectCast(FrmMain.FindName("BtnExtraDownload"), MyExtraButton)
+            DownloadButton?.ShowRefresh()
+            DownloadButton?.Ribble()
         Catch ex As Exception
             Logger.Error(ex, "无法开始 Mod 回退", LogBehavior.Toast)
         End Try
