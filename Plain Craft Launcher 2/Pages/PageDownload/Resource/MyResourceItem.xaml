@@ -10,6 +10,7 @@
         <ColumnDefinition Width="8" />
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="1*" />
+        <ColumnDefinition Width="Auto" />
     </Grid.ColumnDefinitions>
     <Grid.RowDefinitions>
         <RowDefinition Height="1*" />
@@ -18,6 +19,8 @@
         <RowDefinition Height="16" />
         <RowDefinition Height="1.1*" />
     </Grid.RowDefinitions>
+    <local:MyIconButton x:Name="BtnFavorite" Visibility="Collapsed" Grid.Column="5" Grid.RowSpan="5"
+                        Width="30" Height="30" VerticalAlignment="Center" Margin="4,0,6,0" />
     <!-- Logo -->
     <Border Grid.Column="1" Grid.Row="1" Grid.RowSpan="3" IsHitTestVisible="False" SnapsToDevicePixels="True" UseLayoutRounding="True" 
                                 HorizontalAlignment="Right" VerticalAlignment="Center" Width="50" Height="50">

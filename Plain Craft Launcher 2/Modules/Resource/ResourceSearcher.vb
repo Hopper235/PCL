@@ -32,6 +32,7 @@ Public Class ResourceSearcher
         ''' 筛选资源种类。
         ''' </summary>
         Public Type As ResourceTypes
+        Public FavoritesOnly As Boolean
         ''' <summary>
         ''' 筛选资源标签。空字符串代表不限制。格式例如 "406/worldgen"，分别是 CurseForge 和 Modrinth 的 ID。
         ''' </summary>
@@ -115,7 +116,7 @@ Public Class ResourceSearcher
         Public Overrides Function Equals(obj As Object) As Boolean
             Dim request = TryCast(obj, SearchRequest)
             Return request IsNot Nothing AndAlso
-                Type = request.Type AndAlso TargetResultCount = request.TargetResultCount AndAlso
+                Type = request.Type AndAlso FavoritesOnly = request.FavoritesOnly AndAlso TargetResultCount = request.TargetResultCount AndAlso
                 Tag = request.Tag AndAlso ModLoaders = request.ModLoaders AndAlso Sources = request.Sources AndAlso
                 GameVersion = request.GameVersion AndAlso SearchText = request.SearchText
         End Function
@@ -126,7 +127,7 @@ Public Class ResourceSearcher
             Return Not left = right
         End Operator
         Public Overrides Function GetHashCode() As Integer
-            Return (Type, Tag, ModLoaders, GameVersion, SearchText, Sources).GetHashCode()
+            Return (Type, Tag, ModLoaders, GameVersion, SearchText, Sources, FavoritesOnly).GetHashCode()
         End Function
 
     End Class
@@ -169,6 +170,11 @@ Public Class ResourceSearcher
     Private Shared Sub Run(Task As LoaderTask(Of SearchRequest, Integer))
         Dim Request As SearchRequest = Task.Input
         Dim Storage = Request.Storage '避免其他线程对 Request.Storage 重新进行了赋值
+
+        If Request.FavoritesOnly Then
+            Storage.Results = ModFavorites.SearchFavorites(Request)
+            Return
+        End If
 
 #Region "前置检查"
 

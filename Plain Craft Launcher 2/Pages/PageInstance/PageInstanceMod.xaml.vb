@@ -201,6 +201,7 @@ Public Class PageInstanceMod
             BtnSelectDisable.IsEnabled = HasEnabled
             BtnSelectEnable.IsEnabled = HasDisabled
             BtnSelectUpdate.IsEnabled = HasUpdate
+            BtnSelectRollback.Visibility = If(NewCount = 1, Visibility.Visible, Visibility.Collapsed)
         End If
         '更新显示状态
         If AniControlEnabled = 0 Then
@@ -733,6 +734,27 @@ Install:
 
 #Region "单个 Mod 项"
 
+    '普通详情与回退共用版本列表，只有从回退进入时才携带待替换的文件。
+    Private Sub OpenModProject(Entry As LocalResourceFile, Optional Rollback As ModRollback = Nothing)
+        Dim Version = PageInstanceLeft.Instance.Version
+        FrmMain.PageChange(New FormMain.PageStackData With {.Page = FormMain.PageType.ResourceDetail,
+            .Additional = {Entry.Project, New List(Of String), Version.VanillaName, Version.ModLoaders, ResourceTypes.Mod, Rollback}})
+    End Sub
+
+    Private Sub BtnSelectRollback_Click() Handles BtnSelectRollback.Click
+        If SelectedMods.Count <> 1 Then Return
+        Try
+            Dim Entry = ModItems(SelectedMods.Single()).Entry
+            If Entry.Project Is Nothing Then
+                Hint("尚未找到这个 Mod 的在线项目，请等待联网识别完成后再试。", HintType.Red)
+                Return
+            End If
+            OpenModProject(Entry, New ModRollback(Entry, PageInstanceLeft.Instance.PathIndie & "mods\"))
+        Catch ex As Exception
+            Logger.Error(ex, "打开 Mod 回退页面失败", LogBehavior.Toast)
+        End Try
+    End Sub
+
     '详情
     Public Sub Info_Click(sender As Object, e As EventArgs)
         Try
@@ -741,8 +763,7 @@ Install:
             '加载失败信息
             If ModEntry.Project IsNot Nothing Then
                 '跳转到 Mod 下载页面
-                FrmMain.PageChange(New FormMain.PageStackData With {.Page = FormMain.PageType.ResourceDetail,
-                    .Additional = {ModEntry.Project, New List(Of String), PageInstanceLeft.Instance.Version.VanillaName, PageInstanceLeft.Instance.Version.ModLoaders, ResourceTypes.Mod}})
+                OpenModProject(ModEntry)
             Else
                 '获取信息
                 Dim ContentLines As New List(Of String)

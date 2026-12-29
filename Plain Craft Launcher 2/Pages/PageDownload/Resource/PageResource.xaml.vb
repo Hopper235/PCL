@@ -55,6 +55,7 @@ Public Class PageResource
         Set(Value As ResourceTypes)
             If _Type = Value Then Return
             _Type = Value
+            BtnFavorites.Visibility = If(Value = ResourceTypes.Mod, Visibility.Visible, Visibility.Collapsed)
             BtnSearchInstallModPack.Visibility = If(Value = ResourceTypes.ModPack, Visibility.Visible, Visibility.Collapsed)
         End Set
     End Property
@@ -91,6 +92,7 @@ Public Class PageResource
         Static IsFirstLoaded As Boolean = False
         '不知道从 Initialized 改成 Loaded 会不会有问题，但用 Initialized 会导致初始的筛选器修改被覆盖回默认值
         If TargetInstance IsNot Nothing Then
+            If FavoritesOnly Then SetFavoritesMode(False)
             '设置目标
             ResetFilter() '重置筛选器
             TextSearchVersion.Text = TargetInstance.Version.VanillaName
@@ -134,6 +136,7 @@ Public Class PageResource
         Dim GameVersion As String = If(TextSearchVersion.Text = "全部 (也可自行输入)", Nothing,
             If(TextSearchVersion.Text.Contains(".") OrElse TextSearchVersion.Text.Contains("w"), TextSearchVersion.Text, Nothing))
         With Request
+            .FavoritesOnly = FavoritesOnly
             .SearchText = TextSearchName.Text
             .GameVersion = GameVersion
             .Tag = ComboSearchTag.SelectedItem.Tag
@@ -158,15 +161,22 @@ Public Class PageResource
             Logger.Info($"开始可视化{TypeNameSpaced}列表，已储藏 {Storage.Results.Count} 个结果，当前在第 {Page + 1} 页")
             '列表项
             PanProjects.Children.Clear()
-            Dim Index As Integer = Math.Min(Page * PAGE_SIZE, Storage.Results.Count - 1)
+            If FavoritesOnly Then
+                Page = Math.Min(Page, Math.Max(0, Storage.Results.Count - 1) \ PAGE_SIZE)
+                If Storage.Results.Count = 0 Then
+                    PanProjects.Children.Add(New TextBlock With {.Text = "没有符合条件的收藏。点击 Mod 右侧的星标即可收藏。", .Margin = New Thickness(8)})
+                End If
+            End If
+            Dim Index As Integer = Math.Min(Page * PAGE_SIZE, Storage.Results.Count)
             For Each Result In Storage.Results.GetRange(Index, Math.Min(Storage.Results.Count - Index, PAGE_SIZE))
                 PanProjects.Children.Add(Result.ToResourceItem(
                     ShowMcVersionDesc:=Loader.Input.GameVersion Is Nothing,
                     ShowLoaderDesc:=Loader.Input.ModLoaders = ModLoaders.None AndAlso (PageType = ResourceTypes.Mod OrElse PageType = ResourceTypes.ModPack),
-                    ProjectModLoaders:=Storage.ProjectModLoaders.GetOrDefault(Result.Id, Result.ModLoaders)))
+                    ProjectModLoaders:=Storage.ProjectModLoaders.GetOrDefault(Result.Id, Result.ModLoaders),
+                    FavoriteChanged:=If(PageType = ResourceTypes.Mod, New Action(AddressOf FavoriteChanged), Nothing)))
             Next
             '页码
-            CardPages.Visibility = If(Storage.Results.Count > 40 OrElse
+            CardPages.Visibility = If(Storage.Results.Count > PAGE_SIZE OrElse
                                       Storage.CurseForgeOffset < Storage.CurseForgeTotal OrElse Storage.ModrinthOffset < Storage.ModrinthTotal,
                                       Visibility.Visible, Visibility.Collapsed)
             LabPage.Text = Page + 1
@@ -230,6 +240,35 @@ Public Class PageResource
     End Sub
 
 #Region "搜索"
+
+    Private FavoritesOnly As Boolean
+    Private OnlineFilter As ResourceSearcher.SearchRequest
+
+    Private Sub SetFavoritesMode(Enabled As Boolean)
+        FavoritesOnly = Enabled
+        BtnFavorites.Text = If(Enabled, "返回在线搜索", "我的收藏")
+        PanAlways.Title = If(Enabled, "我的 Mod 收藏", $"搜索{TypeNameSpaced}")
+    End Sub
+
+    Private Sub ToggleFavorites() Handles BtnFavorites.Click
+        If Not FavoritesOnly Then
+            OnlineFilter = LoaderInput()
+            ResetFilter()
+        Else
+            TextSearchName.Text = OnlineFilter.SearchText
+            TextSearchVersion.Text = If(OnlineFilter.GameVersion, "全部 (也可自行输入)")
+            ComboSearchSource.SelectedItem = ComboSearchSource.Items.Cast(Of MyComboBoxItem).First(Function(i) Val(i.Tag) = OnlineFilter.Sources)
+            ComboSearchTag.SelectedItem = ComboSearchTag.Items.Cast(Of MyComboBoxItem).First(Function(i) i.Tag = OnlineFilter.Tag)
+            ComboSearchLoader.SelectedItem = ComboSearchLoader.Items.Cast(Of MyComboBoxItem).First(Function(i) Val(i.Tag) = OnlineFilter.ModLoaders)
+            OnlineFilter = Nothing
+        End If
+        SetFavoritesMode(Not FavoritesOnly)
+        StartNewSearch()
+    End Sub
+
+    Private Sub FavoriteChanged()
+        If FavoritesOnly Then Loader.Start(IsForceRestart:=True)
+    End Sub
 
     '搜索按钮
     Private Sub StartNewSearch() Handles BtnSearchRun.Click

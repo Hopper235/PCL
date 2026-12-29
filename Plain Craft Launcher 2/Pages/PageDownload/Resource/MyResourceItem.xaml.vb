@@ -78,6 +78,34 @@ Public Class MyResourceItem
 
 #Region "点击"
 
+    '仅在 Mod 搜索结果和收藏页启用，不改变详情页或前置资源的行为。
+    Public Sub EnableFavorite(Changed As Action)
+        Try
+            Dim Project = DirectCast(Tag, ResourceProject)
+            SetFavorite(ModFavorites.Contains(Project))
+            BtnFavorite.Visibility = Visibility.Visible
+            AddHandler BtnFavorite.Click,
+                Sub()
+                    Try
+                        Dim Added = ModFavorites.Toggle(Project)
+                        SetFavorite(Added)
+                        Hint(If(Added, "已收藏 ", "已取消收藏 ") & Project.TranslatedName)
+                        Changed()
+                    Catch ex As Exception
+                        Logger.Error(ex, "保存 Mod 收藏失败", LogBehavior.Toast)
+                    End Try
+                End Sub
+        Catch ex As Exception
+            Logger.Warn(ex, "读取 Mod 收藏失败")
+        End Try
+    End Sub
+
+    Private Sub SetFavorite(Selected As Boolean)
+        Const Star As String = "M12 1 L15.4 8 23 9.1 17.5 14.5 18.8 22 12 18.5 5.2 22 6.5 14.5 1 9.1 8.6 8 Z"
+        BtnFavorite.Logo = If(Selected, Star, Star & " M12 5.6 L9.9 9.8 5.3 10.5 8.7 13.8 7.9 18.4 12 16.2 16.1 18.4 15.3 13.8 18.7 10.5 14.1 9.8 Z")
+        BtnFavorite.ToolTip = If(Selected, "取消收藏", "收藏 Mod")
+    End Sub
+
     '触发点击事件
     Public Event Click(sender As Object, e As MouseButtonEventArgs)
     Private Sub Button_MouseUp(sender As Object, e As MouseButtonEventArgs) Handles Me.PreviewMouseLeftButtonUp
@@ -136,7 +164,7 @@ Public Class MyResourceItem
     '鼠标点击判定
     Private IsMouseDown As Boolean = False
     Private Sub Button_MouseDown(sender As Object, e As MouseButtonEventArgs) Handles Me.PreviewMouseLeftButtonDown
-        If IsMouseOver AndAlso CanInteraction Then IsMouseDown = True
+        If IsMouseOver AndAlso CanInteraction AndAlso Not BtnFavorite.IsMouseOver Then IsMouseDown = True
     End Sub
     Private Sub Button_MouseLeave(sender As Object, e As Object) Handles Me.MouseLeave, Me.PreviewMouseLeftButtonUp
         IsMouseDown = False

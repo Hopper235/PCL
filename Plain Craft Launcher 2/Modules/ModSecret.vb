@@ -15,7 +15,8 @@ Friend Module ModSecret
 
 #Region "网络鉴权"
 
-    Public Const HasDeveloperKey As Boolean = False
+    '保留整合包分派分支，避免 Release 编译时被折叠，供可选的 VanillaDownload 插件识别。
+    Public ReadOnly HasDeveloperKey As Boolean = False
 
     Friend Function SecretCdnSign(UrlWithMark As String) As String
         If Not UrlWithMark.EndsWithF("{CDN}") Then Return UrlWithMark

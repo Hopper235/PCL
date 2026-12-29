@@ -9,12 +9,15 @@ Public Class PageDownloadResourceDetail
     Private Project As ResourceProject
     Private TargetVersion As String
     Private TargetLoaders As ModLoaders
+    Private Rollback As ModRollback
     Public Sub LoadPageArguments() Handles Me.Loaded
         Project = FrmMain.PageCurrent.Additional(0)
         TargetVersion = FrmMain.PageCurrent.Additional(2)
         TargetLoaders = CType(FrmMain.PageCurrent.Additional(3), ModLoaders)
         If TargetLoaders <> ModLoaders.None AndAlso Not TargetLoaders.Flags.IsSingle Then TargetLoaders = TargetLoaders.Flags.First() '强制取第一个
         TargetResourceType = FrmMain.PageCurrent.Additional(4)
+        Dim Args = DirectCast(FrmMain.PageCurrent.Additional, Object())
+        Rollback = If(Args.Length > 5, TryCast(Args(5), ModRollback), Nothing)
     End Sub
 
 #Region "加载器"
@@ -228,7 +231,10 @@ GroupDone:
                 CType(PanResults.Children(0), MyCard).IsSwapped = False
             End If
             '替代提示
-            If Project.Types = ResourceTypes.ModOrDataPack AndAlso (TargetResourceType = ResourceTypes.Mod OrElse TargetResourceType = ResourceTypes.DataPack) Then
+            If Rollback IsNot Nothing Then
+                HintAlternative.Visibility = Visibility.Visible
+                HintAlternative.Text = $"回退模式 · 选择版本后将自动替换 {Rollback.OriginalName}。请先备份存档并确认兼容性。"
+            ElseIf Project.Types = ResourceTypes.ModOrDataPack AndAlso (TargetResourceType = ResourceTypes.Mod OrElse TargetResourceType = ResourceTypes.DataPack) Then
                 HintAlternative.Visibility = Visibility.Visible
                 HintAlternative.Text = If(TargetResourceType = ResourceTypes.Mod,
                     "以下是该项目的 Mod 版本。点击这里查看其数据包版本。", "以下是该项目的数据包版本。点击这里查看其 Mod 版本。")
@@ -270,7 +276,9 @@ GroupDone:
         End If
         '实例化每个元素
         For Each Version In Versions
-            If HasDeveloperKey AndAlso TargetResourceType = ResourceTypes.ModPack Then
+            If Rollback IsNot Nothing Then
+                Stack.Children.Add(Version.ToListItem(AddressOf Rollback.Download, IsBadDisplay:=HasDuplicates))
+            ElseIf HasDeveloperKey AndAlso TargetResourceType = ResourceTypes.ModPack Then
                 Stack.Children.Add(Version.ToListItem(AddressOf Install_Click, AddressOf Save_Click, IsBadDisplay:=HasDuplicates))
             Else
                 Stack.Children.Add(Version.ToListItem(AddressOf Save_Click, IsBadDisplay:=HasDuplicates))
@@ -543,6 +551,7 @@ GroupDone:
 
     'Mod / 数据包 互相跳转
     Private Sub HintAlternative_Click() Handles HintAlternative.Click
+        If Rollback IsNot Nothing Then Return
         TargetResourceType = If(TargetResourceType = ResourceTypes.Mod, ResourceTypes.DataPack, ResourceTypes.Mod)
         FrmMain.PageCurrent.Additional(4) = TargetResourceType '加载器会从这里重新拿数据
         PageLoaderRestart(IsForceRestart:=True)

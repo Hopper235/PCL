@@ -88,6 +88,9 @@ Public Class ResourceProject
     ''' 若非从 Modrinth 获取则为 Nothing。
     ''' </summary>
     Public ReadOnly UnsafeGameVersions As List(Of String)
+    '保留平台原始分类 ID 和版本号，供收藏页离线筛选。显示标签和 Drop 会合并不同分类或版本。
+    Friend ReadOnly CategoryIds As New List(Of String)
+    Friend ReadOnly FilterVersions As List(Of String)
 
     '数据库信息
 
@@ -206,13 +209,15 @@ Public Class ResourceProject
                     If Not McVersion.IsStandardFormat(File("gameVersion")) Then Continue For
                     Files.Add(New KeyValuePair(Of Integer, List(Of String))(File("fileId"), {File("gameVersion").ToString}.ToList))
                 Next
+                FilterVersions = Files.SelectMany(Function(f) f.Value).Distinct.ToList
                 CurseForgeFileIds = Files.Select(Function(f) f.Key).Distinct.ToList
-                Drops = Files.SelectMany(Function(f) f.Value).
+                Drops = FilterVersions.
                     Select(Function(v) McVersion.VersionToDrop(v)).Where(Function(v) v <> 209).Distinct.OrderByDescending(Function(v) v).ToList
                 'Tags
                 Tags = New List(Of String)
                 For Each Category In If(Data("categories"), New JArray). '镜像源 API 可能丢失此字段 (4267#issuecomment-2254590831)
                     Select(Of Integer)(Function(t) t("id")).Distinct.OrderByDescending(Function(c) c)
+                    CategoryIds.Add(Category.ToString())
                     Select Case Category
                             'Mod
                         Case 406 : Tags.Add("世界元素")
@@ -311,6 +316,7 @@ Public Class ResourceProject
                 'GameVersions
                 '搜索结果的键为 versions，获取特定工程的键为 game_versions
                 UnsafeGameVersions = If(CType(If(Data("game_versions"), Data("versions")), JArray), New JArray).Select(Function(v) v.ToString).Distinct.ToList
+                FilterVersions = UnsafeGameVersions
                 Drops = UnsafeGameVersions.Select(Function(v) McVersion.VersionToDrop(v)).Where(Function(v) v <> 209).Distinct.OrderByDescending(Function(v) v).ToList
                 'Type
                 Select Case Data("project_type").ToString
@@ -331,6 +337,7 @@ Public Class ResourceProject
                     Next
                 Next
                 For Each Category In Data("categories").Select(Function(t) t.ToString)
+                    CategoryIds.Add(Category)
                     Select Case Category
                         Case "datapack" : Types = ResourceTypes.DataPack
                             '共用
@@ -475,7 +482,8 @@ Public Class ResourceProject
     ''' <summary>
     ''' 将当前工程信息实例化为控件。
     ''' </summary>
-    Public Function ToResourceItem(ShowMcVersionDesc As Boolean, ShowLoaderDesc As Boolean, Optional ProjectModLoaders As ModLoaders? = Nothing) As MyVirtualizingElement(Of MyResourceItem)
+    Public Function ToResourceItem(ShowMcVersionDesc As Boolean, ShowLoaderDesc As Boolean, Optional ProjectModLoaders As ModLoaders? = Nothing,
+                                   Optional FavoriteChanged As Action = Nothing) As MyVirtualizingElement(Of MyResourceItem)
         '获取版本描述
         Dim GameVersionDescription As String
         If Drops Is Nothing OrElse Not Drops.Any() Then
@@ -548,6 +556,7 @@ Public Class ResourceProject
         Return New MyVirtualizingElement(Of MyResourceItem)(
         Function()
             Dim NewItem As New MyResourceItem With {.Tag = Me}
+            If FavoriteChanged IsNot Nothing Then NewItem.EnableFavorite(FavoriteChanged)
             ApplyLogoToMyImage(NewItem.PathLogo)
             Dim Titles = GetControlTitle(True)
             NewItem.Title = Titles.Title
