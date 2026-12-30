@@ -16,17 +16,21 @@ r3 使用[上游 2.99.2.0 正式版](https://github.com/Meloong-Git/PCL/tree/707
 2. 在 Windows x64 上安装 [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48) 或更高版本。退出 PCL，把 ZIP **完整解压到新的可写目录**，运行其中的 `Plain Craft Launcher 2.exe`。不要在压缩包内启动。
 3. 在 PCL 中选择原来的 Minecraft 文件夹。游戏实例不必重装。使用原版游戏前请购买正版并登录有相应授权的账号，发布包不含游戏文件、账号或购买授权。
 
+**已安装早期 r3** 的用户请重新下载同名压缩包。完全退出 PCL 后，只需用新版 `HopperMods.dll` 替换 EXE 同目录下的同名文件，即可使用随窗口背景变色的玻璃外观。
+
 **从 r2 升级**时，完全退出 PCL，将 r3 压缩包中的 `HopperExtensions.dll` 和 `HopperMods.dll` 一起替换到旧版 EXE 所在目录即可。保留原有的 `PCL`、`plugins` 和游戏目录。若想恢复原外观，退出后换回 r2 的这两个 DLL。
 
 **从 r1 升级或换目录安装**时，退出启动器后可将旧目录的 `PCL\ModFavorites.json` 复制到新目录相同位置。不要复制旧 EXE、配置和 `plugins\VanillaDownload.dll`，自 r2 起已内置下载扩展。首次使用时不需要手动创建收藏文件。
 
 ## 液态玻璃外观
 
-r3 沿用 PCL 的蓝白底色、按钮位置和操作方式。标题栏、侧栏、卡片、按钮和输入框使用半透明渐变与亮边，部分高光会跟随鼠标移动。**个性化设置、赞助解锁条件和已有解锁状态仍由原版 PCL 管理**。启动时若 Windows 已启用高对比度，扩展会跳过玻璃装饰。
+r3 保留 PCL 顶栏和按钮的主题色、位置与操作方式。顶栏下方的玻璃面板会实时模糊窗口背后的桌面或其他窗口，移动 PCL 就能看到颜色变化。面板上缘以直角贴合顶栏，底部保留圆角。下载、管理和设置等页面的底色更厚，便于阅读列表和说明。**个性化设置、赞助解锁条件和已有解锁状态仍由原版 PCL 管理**。
+
+建议在 Windows 11 的「设置 → 个性化 → 颜色」开启「透明效果」。如果 PCL 已有自定义背景图，图片会按原来的不透明度叠在玻璃上，可在 PCL 个性化设置中调低图片不透明度。关闭系统透明效果、启用高对比度、使用远程桌面或系统不支持模糊时，外观扩展会保留 PCL 原有底色。不同 Windows 版本的边角与模糊效果可能略有不同。
 
 下载页和管理页均由 PCL 加载 Mod 项目自己的图标。项目尚未识别、未提供图标或加载失败时，仍使用原有占位图。
 
-视觉参考 [rdev/liquid-glass-react](https://github.com/rdev/liquid-glass-react)。[外观扩展](VanillaDownload/Mods/GlassTheme.vb) 使用 WPF 矢量绘制模拟玻璃质感，无需 React 或新贴图，不采集桌面画面，也不做实时像素折射。
+视觉参考 [rdev/liquid-glass-react](https://github.com/rdev/liquid-glass-react)。[窗口背景](VanillaDownload/Mods/WindowBackdrop.vb) 由 Windows 桌面合成器实时模糊，[控件外观](VanillaDownload/Mods/GlassTheme.vb) 使用 WPF 矢量渐变、亮边和跟随鼠标的高光。无需 React 或新贴图，扩展不截取或保存桌面画面。
 
 ## 原版游戏与整合包
 

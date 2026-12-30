@@ -14,6 +14,7 @@ Public Module GlassTheme
                           postfix:=New HarmonyMethod(GetType(GlassTheme), NameOf(FieldReady)))
         Next
         For Each ControlType In {GetType(FormMain), GetType(MyCard), GetType(MyButton),
+                                 GetType(PageLoginMsSkin), GetType(PageLoginAuthSkin), GetType(PageLoginNideSkin),
                                  GetType(MyRadioButton), GetType(MyIconTextButton), GetType(MyListItem)}
             EventManager.RegisterClassHandler(ControlType, FrameworkElement.LoadedEvent, New RoutedEventHandler(AddressOf Loaded))
         Next
@@ -37,6 +38,16 @@ Public Module GlassTheme
                 Next
                 Dim Sidebar = TryCast(Element.FindName("RectLeftBackground"), FrameworkElement)
                 If Sidebar IsNot Nothing Then Sidebar.SetCurrentValue(UIElement.OpacityProperty, 0.55)
+                WindowBackdrop.Attach(DirectCast(Element, Window))
+            ElseIf TypeOf Element Is PageLoginMsSkin OrElse TypeOf Element Is PageLoginAuthSkin OrElse TypeOf Element Is PageLoginNideSkin Then
+                'A diffused light outline keeps dark account labels legible without sampling the desktop.
+                For Each Key In {"TextName", "TextEmail"}
+                    Dim Label = TryCast(Element.FindName(Key), TextBlock)
+                    If Label IsNot Nothing AndAlso Label.Effect Is Nothing Then
+                        Label.Effect = New Effects.DropShadowEffect With {
+                            .Color = Colors.White, .ShadowDepth = 0, .BlurRadius = 4, .Opacity = 0.95}
+                    End If
+                Next
             ElseIf TypeOf Element Is MyCard Then
                 Dim Card = DirectCast(Element, MyCard)
                 Dim Back = Card.Children.OfType(Of Border)().FirstOrDefault()
