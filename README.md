@@ -6,17 +6,27 @@ PCL 原作者为 **龙腾猫跃**，协力开发者为 HerobrineXia。感谢原�
 
 **这是 Hopper235 独立制作的非官方个人修改版。** 新增功能、插件组合、打包和发布均与原作者及上游团队无关，未经其背书。仅在本修改版中遇到的问题请反馈到[本分支 Issues](https://github.com/Hopper235/PCL/issues)。
 
-**[下载最新 Windows 版](https://github.com/Hopper235/PCL/releases/latest)** · [原版游戏与整合包](#原版游戏与整合包) · [Mod 收藏](#mod-收藏) · [Mod 版本回退](#mod-版本回退)
+**[下载最新 Windows 版](https://github.com/Hopper235/PCL/releases/latest)** · [液态玻璃外观](#液态玻璃外观) · [原版游戏与整合包](#原版游戏与整合包) · [Mod 收藏](#mod-收藏) · [Mod 版本回退](#mod-版本回退)
 
 ## 安装与升级
 
-r2 使用[上游 2.99.2.0 正式版](https://github.com/Meloong-Git/PCL/tree/7076393d4d9b1181e6f0fc17b53dd076d308192d)原样提供的 EXE，运行时加载下载、收藏和回退扩展。微软登录、CurseForge 请求和「更多 → 百宝箱」继续使用正式版实现。使用发布包无需自行申请或填写微软 Client ID 和 CurseForge API Key。
+r3 使用[上游 2.99.2.0 正式版](https://github.com/Meloong-Git/PCL/tree/7076393d4d9b1181e6f0fc17b53dd076d308192d)原样提供的 EXE，运行时加载玻璃外观、下载、收藏和回退扩展。微软登录、CurseForge 请求和「更多 → 百宝箱」继续使用正式版实现。使用发布包无需自行申请或填写微软 Client ID 和 CurseForge API Key。
 
-1. 在 [Release](https://github.com/Hopper235/PCL/releases/latest) 的 Assets 下下载 `PCL-Hopper235-2.99.2.0-r2-win.zip`。GitHub 自动生成的 Source code 是源码，仓库根目录的 `最新正式版.zip` 是上游原版，两者均不包含可直接运行的附加功能。
+1. 在 [Release](https://github.com/Hopper235/PCL/releases/latest) 的 Assets 下下载 `PCL-Hopper235-2.99.2.0-r3-win.zip`。GitHub 自动生成的 Source code 是源码，仓库根目录的 `最新正式版.zip` 是上游原版，两者均不包含可直接运行的附加功能。
 2. 在 Windows x64 上安装 [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48) 或更高版本。退出 PCL，把 ZIP **完整解压到新的可写目录**，运行其中的 `Plain Craft Launcher 2.exe`。不要在压缩包内启动。
 3. 在 PCL 中选择原来的 Minecraft 文件夹。游戏实例不必重装。使用原版游戏前请购买正版并登录有相应授权的账号，发布包不含游戏文件、账号或购买授权。
 
-**从 r1 升级**时，退出启动器后可将旧目录的 `PCL\ModFavorites.json` 复制到新目录相同位置。不要复制旧 EXE、配置和 `plugins\VanillaDownload.dll`，r2 已内置下载扩展。首次使用时不需要手动创建收藏文件。
+**从 r2 升级**时，完全退出 PCL，将 r3 压缩包中的 `HopperExtensions.dll` 和 `HopperMods.dll` 一起替换到旧版 EXE 所在目录即可。保留原有的 `PCL`、`plugins` 和游戏目录。若想恢复原外观，退出后换回 r2 的这两个 DLL。
+
+**从 r1 升级或换目录安装**时，退出启动器后可将旧目录的 `PCL\ModFavorites.json` 复制到新目录相同位置。不要复制旧 EXE、配置和 `plugins\VanillaDownload.dll`，自 r2 起已内置下载扩展。首次使用时不需要手动创建收藏文件。
+
+## 液态玻璃外观
+
+r3 沿用 PCL 的蓝白底色、按钮位置和操作方式。标题栏、侧栏、卡片、按钮和输入框使用半透明渐变与亮边，部分高光会跟随鼠标移动。**个性化设置、赞助解锁条件和已有解锁状态仍由原版 PCL 管理**。启动时若 Windows 已启用高对比度，扩展会跳过玻璃装饰。
+
+下载页和管理页均由 PCL 加载 Mod 项目自己的图标。项目尚未识别、未提供图标或加载失败时，仍使用原有占位图。
+
+视觉参考 [rdev/liquid-glass-react](https://github.com/rdev/liquid-glass-react)。[外观扩展](VanillaDownload/Mods/GlassTheme.vb) 使用 WPF 矢量绘制模拟玻璃质感，无需 React 或新贴图，不采集桌面画面，也不做实时像素折射。
 
 ## 原版游戏与整合包
 
@@ -50,7 +60,7 @@ r2 使用[上游 2.99.2.0 正式版](https://github.com/Meloong-Git/PCL/tree/707
 | [HopperExtensions](VanillaDownload/Entry.cs) 和 [VanillaDownload 2.1](VanillaDownload/Plugin.cs) | 把原版页面接回 PCL 的 `DlClientListLoader`，将拖入且已识别的整合包交给内置安装器。沿用正式版的组件选择、安装提示、下载任务与校验。 |
 | [HopperMods](VanillaDownload/Mods/ModAddon.vb) | 在正式版的 Mod 列表、管理栏和版本页附加控件和事件，与本分支源码共用[收藏存储](<Plain Craft Launcher 2/Modules/Resource/ModFavorites.vb>)及[回退逻辑](<Plain Craft Launcher 2/Modules/Resource/ModRollback.vb>)。 |
 
-以下文件必须放在同一目录。r2 通过应用程序依赖加载内置扩展，避免 r1 中带有 Windows 下载标记的插件被 `Assembly.LoadFrom` 拒绝。没有全局放宽远程程序集加载限制。
+以下文件必须放在同一目录。自 r2 起通过应用程序依赖加载内置扩展，避免 r1 中带有 Windows 下载标记的插件被 `Assembly.LoadFrom` 拒绝。没有全局放宽远程程序集加载限制。
 
 ```text
 Plain Craft Launcher 2.exe
@@ -63,7 +73,7 @@ HopperMods.dll
 plugins/                       可选的第三方插件目录
 ```
 
-- 首次启动后查看同目录下的 `PclHarmony.log`。成功加载时可见 `PCL DlClientListLoader`、`native drag-and-drop modpack handlers ready` 和 `Favorites and rollback ready`。仅使用内置扩展时，第三方插件数为 0 属正常现象。
+- 首次启动后查看同目录下的 `PclHarmony.log`。成功加载时可见 `PCL DlClientListLoader`、`native drag-and-drop modpack handlers ready`、`Favorites and rollback ready` 和 `WPF theme ready`。仅使用内置扩展时，第三方插件数为 0 属正常现象。
 - 仍提示关闭下载、没有星标或没有回退按钮时，请核对 EXE 版本和同目录文件。扩展适配 **2.99.2.0**，更换 EXE 或由上游自动更新后可能停用。请使用配套发布包，避免混用版本。
 - 插件在启动器进程内运行，只应使用可信来源的 DLL。要排查插件问题，可退出 PCL 后临时将 `Plain Craft Launcher 2.exe.config` 改名为 `Plain Craft Launcher 2.exe.config.bak`，启动官方原版。恢复原文件名即可重新启用扩展。
 
@@ -79,7 +89,7 @@ Set-Location PCL
 
 [打包脚本](VanillaDownload/Package.ps1) 使用仓库中的上游原始 ZIP，缺失时从固定上游提交获取，并下载固定版本的 PCL-Harmony。可通过 `-OfficialZip` 和 `-HarmonyZip` 指定已有的原始文件。脚本校验两个压缩包及 EXE 的 SHA-256，编译附加模块，再按文件清单生成 ZIP。官方 EXE 的 SHA-256 为 `8799c6f7dcfd09f02f3f9c74bcda03740210248798702094bca4c08bbfd8f985`。
 
-直接编译公开的 `Plain Craft Launcher 2.vbproj` 可研究本分支源码改动。上游公开源码的 [ModSecret.vb](<Plain Craft Launcher 2/Modules/ModSecret.vb>) 只从环境变量读取微软和 CurseForge 配置，[百宝箱](<Plain Craft Launcher 2/Pages/PageOther/PageOtherTest.xaml>) 也是占位页。r1 使用了这个构建方式。为保留正式版功能，r2 的发布脚本直接使用原始正式版 EXE，不提取、复制或另行配置其内部凭据。
+直接编译公开的 `Plain Craft Launcher 2.vbproj` 可研究本分支源码改动。上游公开源码的 [ModSecret.vb](<Plain Craft Launcher 2/Modules/ModSecret.vb>) 只从环境变量读取微软和 CurseForge 配置，[百宝箱](<Plain Craft Launcher 2/Pages/PageOther/PageOtherTest.xaml>) 也是占位页。r1 使用了这个构建方式。为保留正式版功能，自 r2 起发布脚本直接使用原始正式版 EXE，不提取、复制或另行配置其内部凭据。
 
 ## 许可与致谢
 

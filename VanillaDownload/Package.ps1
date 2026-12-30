@@ -2,7 +2,7 @@
 param(
     [string]$OfficialZip,
     [string]$HarmonyZip,
-    [string]$Output = (Join-Path $PSScriptRoot '..\PCL-Hopper235-2.99.2.0-r2-win.zip')
+    [string]$Output = (Join-Path $PSScriptRoot '..\PCL-Hopper235-2.99.2.0-r3-win.zip')
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent

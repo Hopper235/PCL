@@ -5,7 +5,7 @@ using PclHarmony;
 
 namespace Hopper235
 {
-    // The two bundled features use normal application references. Third-party
+    // The bundled features use normal application references. Third-party
     // plugins still use the unmodified PCL-Harmony loader and its plugins folder.
     public sealed class Entry : PclHarmony.Entry
     {
@@ -37,6 +37,13 @@ namespace Hopper235
 
             try { InstallMods(); }
             catch (Exception ex) { PluginApi.Log("[HopperMods] " + ex); }
+
+            try
+            {
+                HopperMods.GlassTheme.Install(PluginApi.GetHarmony("Hopper235.Glass"));
+                PluginApi.Log("[Glass] WPF theme ready");
+            }
+            catch (Exception ex) { PluginApi.Log("[Glass] " + ex); }
         }
 
         private static void InstallMods()
