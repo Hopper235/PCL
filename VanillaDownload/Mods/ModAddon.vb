@@ -18,6 +18,8 @@ Public Module ModAddon
         Hook(Patches, GetType(PageResource), "LoaderInput", NameOf(TagRequest))
         Hook(Patches, GetType(ResourceSearcher), "Run", NameOf(SearchLocal), True)
         Hook(Patches, GetType(PageResource), "Load_OnFinish", NameOf(RenderPage), True)
+        Patches.Patch(AccessTools.Constructor(GetType(MyResourceItem)),
+                      postfix:=New HarmonyMethod(GetType(ModAddon), NameOf(WatchRow)))
         Hook(Patches, GetType(MyResourceItem), "Button_MouseDown", NameOf(AllowOpen), True)
         Hook(Patches, GetType(PageInstanceMod), "RefreshBars", NameOf(SelectionChanged))
         Hook(Patches, GetType(PageDownloadResourceDetail), "UpdateFilterResult", NameOf(ShowTarget))
@@ -69,9 +71,6 @@ Public Module ModAddon
 
     Private Sub PageOpening(__instance As PageResource)
         If __instance.PageType <> ResourceTypes.Mod Then Return
-        If Host Is Nothing Then
-            EventManager.RegisterClassHandler(GetType(MyResourceItem), FrameworkElement.LoadedEvent, New RoutedEventHandler(AddressOf AddStar))
-        End If
         If Host IsNot __instance Then
             Host = __instance
             RestoreFilter = Nothing
@@ -144,17 +143,30 @@ Public Module ModAddon
         Return False
     End Function
 
+    'WPF can skip Loaded on virtualized rows with only a class handler.
+    'Subscribe before insertion, then check the actual parent once the row is loaded.
+    Private Sub WatchRow(__instance As MyResourceItem)
+        AddHandler __instance.Loaded, AddressOf AddStar
+    End Sub
+
     Private Sub AddStar(Sender As Object, e As RoutedEventArgs)
         Dim Item = DirectCast(Sender, MyResourceItem)
-        If Item.ColumnDefinitions.Count <> 5 OrElse Item.Parent IsNot Host.FindName("PanProjects") Then Return
-        Dim Project = DirectCast(Item.Tag, ResourceProject)
+        If Host Is Nothing OrElse Item.Parent IsNot Host.FindName("PanProjects") Then Return
+        Dim Project = TryCast(Item.Tag, ResourceProject)
+        If Project Is Nothing Then Return
         Try
+            Dim Existing = Item.Children.OfType(Of MyIconButton).FirstOrDefault(Function(b) b.Name = "BtnFavorite")
+            If Existing IsNot Nothing Then
+                SetFavorite(Existing, ModFavorites.Contains(Project))
+                Return
+            End If
             Dim Star As New MyIconButton With {.Name = "BtnFavorite", .Width = 30, .Height = 30, .Margin = New Thickness(4, 0, 6, 0),
                 .VerticalAlignment = VerticalAlignment.Center}
             SetFavorite(Star, ModFavorites.Contains(Project))
+            Star.RefreshAnim() 'Apply the theme brush before the first animation frame.
+            Grid.SetColumn(Star, Item.ColumnDefinitions.Count)
+            Grid.SetRowSpan(Star, Item.RowDefinitions.Count)
             Item.ColumnDefinitions.Add(New ColumnDefinition With {.Width = GridLength.Auto})
-            Grid.SetColumn(Star, 5)
-            Grid.SetRowSpan(Star, 5)
             Item.Children.Add(Star)
             AddHandler Star.Click,
                 Sub()
