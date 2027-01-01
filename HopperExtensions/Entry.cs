@@ -1,6 +1,5 @@
 using System;
 using System.Reflection;
-using HarmonyLib;
 using PclHarmony;
 
 namespace Hopper235
@@ -22,20 +21,16 @@ namespace Hopper235
             var target = args.LoadedAssembly;
             if (target.GetName().Name != "Plain Craft Launcher 2") return;
             AppDomain.CurrentDomain.AssemblyLoad -= OnHostLoaded;
-            if (target.GetName().Version != new Version(2, 99, 2, 0))
+            if (target.GetName().Version != new Version(2, 100, 0, 0))
             {
                 PluginApi.Log("[Hopper235] Unsupported PCL version. Bundled features disabled.");
                 return;
             }
             try
             {
-                var adapter = new VanillaDownload.Plugin();
-                if (!Harmony.HasAnyPatches(adapter.Name))
-                    adapter.Load(PluginApi.GetHarmony(adapter.Name), target);
+                HopperMods.ModAddon.Install(PluginApi.GetHarmony("Hopper235.Favorites"));
+                PluginApi.Log("[HopperMods] Mod favorites ready");
             }
-            catch (Exception ex) { PluginApi.Log("[VanillaDownload] " + ex); }
-
-            try { InstallMods(); }
             catch (Exception ex) { PluginApi.Log("[HopperMods] " + ex); }
 
             try
@@ -44,12 +39,6 @@ namespace Hopper235
                 PluginApi.Log("[Glass] WPF theme ready");
             }
             catch (Exception ex) { PluginApi.Log("[Glass] " + ex); }
-        }
-
-        private static void InstallMods()
-        {
-            HopperMods.ModAddon.Install(PluginApi.GetHarmony("Hopper235.ModTools"));
-            PluginApi.Log("[HopperMods] Favorites and rollback ready");
         }
     }
 }

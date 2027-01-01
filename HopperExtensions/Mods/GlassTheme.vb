@@ -33,10 +33,10 @@ Public Module GlassTheme
                     Dim Film As New Border With {.IsHitTestVisible = False, .Background = Finish,
                         .BorderBrush = Rim, .BorderThickness = New Thickness(0, 1, 0, 1)}
                     'Place the reflection above the background, below text and controls.
-                    Panel.Children.Insert(Math.Min(1, Panel.Children.Count), Film)
+                    Panel.Children.Insert(If(Key = "PanLeft", Panel.Children.Count, Math.Min(1, Panel.Children.Count)), Film)
                     FollowPointer(Panel, Film)
                 Next
-                Dim Sidebar = TryCast(Element.FindName("RectLeftBackground"), FrameworkElement)
+                Dim Sidebar = TryCast(Element.FindName("RectLeftBorder"), FrameworkElement)
                 If Sidebar IsNot Nothing Then Sidebar.SetCurrentValue(UIElement.OpacityProperty, 0.55)
                 WindowBackdrop.Attach(DirectCast(Element, Window))
             ElseIf TypeOf Element Is PageLoginMsSkin OrElse TypeOf Element Is PageLoginAuthSkin OrElse TypeOf Element Is PageLoginNideSkin Then
@@ -53,8 +53,8 @@ Public Module GlassTheme
                 Dim Back = Card.Children.OfType(Of Border)().FirstOrDefault()
                 If Back Is Nothing OrElse Back.Child IsNot Nothing Then Return
                 Card.CornerRadius = New CornerRadius(17)
-                Card.MainChrome.ShadowRadius = 6
-                Card.MainChrome.Margin = New Thickness(-6, -5, -6, -8)
+                Card.MainShadow.ShadowRadius = 6
+                Card.MainShadow.Margin = New Thickness(-6, -5, -6, -8)
                 Back.BorderBrush = Rim
                 Back.BorderThickness = New Thickness(1.25)
                 Back.Background = Frost
@@ -212,7 +212,9 @@ Public Module GlassTheme
             Dim Box As New Rect(-Offset.Left - Edge.Left, -Offset.Top - Edge.Top, Host.ActualWidth, Host.ActualHeight)
             If Box.Width < 3 OrElse Box.Height < 3 Then Return
             Dim Radius = Math.Min(Box.Width, Box.Height) / 2
-            Dim Primary = Button IsNot Nothing AndAlso Button.ColorType = MyButton.ColorState.Highlight AndAlso Button.IsEnabled
+            'Resource rows draw a separate icon and label in the native button's accent colour.
+            Dim Primary = Button IsNot Nothing AndAlso Button.Name <> "BtnAction" AndAlso
+                Button.ColorType = MyButton.ColorState.Highlight AndAlso Button.IsEnabled
             Dim Fill As Brush = Nothing
             If Primary Then
                 Fill = DirectCast(GetValue(AccentProperty), Brush)

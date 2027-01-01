@@ -1,8 +1,8 @@
-﻿# Build the two add-ons against a verified, unmodified PCL 2.99.2.0 host.
+﻿# Build the two add-ons against a verified, unmodified PCL 2.100.0.0 host.
 param(
     [string]$OfficialZip,
     [string]$HarmonyZip,
-    [string]$Output = (Join-Path $PSScriptRoot '..\PCL-Hopper235-2.99.2.0-r3-win.zip')
+    [string]$Output = (Join-Path $PSScriptRoot '..\PCL-Hopper235-2.100.0.0-r3.1-win.zip')
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
@@ -21,13 +21,13 @@ try {
         $OfficialZip = Join-Path $repo $name
         if (!(Test-Path -LiteralPath $OfficialZip)) {
             $OfficialZip = Join-Path $stage 'official.zip'
-            $url = 'https://raw.githubusercontent.com/Meloong-Git/PCL/7076393d4d9b1181e6f0fc17b53dd076d308192d/' + [Uri]::EscapeDataString($name)
+            $url = 'https://raw.githubusercontent.com/Meloong-Git/PCL/f03458974fde92a7615c0628c0e14e183c099b5d/' + [Uri]::EscapeDataString($name)
             Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $OfficialZip
         }
     }
-    Assert-ArchiveHash $OfficialZip '94222dad42a1027a12cbb290f6e75dd4359bcda5630d78b06253c593b22c8a85'
+    Assert-ArchiveHash $OfficialZip '6b0c62e813297b6637cb22e7fdaff77bc30a7116b442261a18f6add78b7c9fbf'
     Expand-Archive -LiteralPath $OfficialZip -DestinationPath "$stage\official"
-    Assert-ArchiveHash "$stage\official\$exe" '8799c6f7dcfd09f02f3f9c74bcda03740210248798702094bca4c08bbfd8f985'
+    Assert-ArchiveHash "$stage\official\$exe" '790caa30a27912c3d09191c1739d93b9b97267685d77386c04f4393ea31befb4'
     Copy-Item -LiteralPath "$stage\official\$exe" -Destination $payload
     Copy-Item -LiteralPath "$PSScriptRoot\Host.config" -Destination "$payload\$exe.config"
 
@@ -51,7 +51,6 @@ try {
         "/reference:$payload\0Harmony.dll"
         "/reference:$payload\PclHarmony.dll"
         "$PSScriptRoot\Entry.cs"
-        "$PSScriptRoot\Plugin.cs"
     )
     if ($LASTEXITCODE -ne 0) { throw 'HopperExtensions build failed.' }
 

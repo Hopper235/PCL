@@ -8,13 +8,10 @@
     <Deterministic>true</Deterministic>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\..\Plain Craft Launcher 2\Modules\Resource\ModFavorites.vb" Link="ModFavorites.vb" />
-    <Compile Include="..\..\Plain Craft Launcher 2\Modules\Resource\ModRollback.vb" Link="ModRollback.vb" />
     <ProjectReference Include="..\..\PCLCS\PCLCS.csproj" />
     <Reference Include="Plain Craft Launcher 2" HintPath="$(HostDir)\Plain Craft Launcher 2.exe" Private="false" />
     <Reference Include="0Harmony" HintPath="$(HostDir)\0Harmony.dll" Private="false" />
     <Reference Include="Newtonsoft.Json" HintPath="..\..\Plain Craft Launcher 2\Resources\Newtonsoft.Json.dll" />
-    <Reference Include="System.IO.Compression" />
     <Import Include="PCL" />
     <Import Include="PCLCS" />
     <Import Include="MeloongCore" />

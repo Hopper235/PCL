@@ -40,7 +40,7 @@ Friend Module ModFavorites
     End Function
 
     Public Function SearchFavorites(Request As ResourceSearcher.SearchRequest,
-                                    ProjectCache As Dictionary(Of String, ResourceProject)) As List(Of ResourceProject)
+                                    ProjectCache As IDictionary(Of String, ResourceProject)) As List(Of ResourceProject)
         Dim Snapshot As JObject
         SyncLock Gate
             Snapshot = ReadStore()
@@ -51,11 +51,11 @@ Friend Module ModFavorites
             Dim Data = DirectCast(Entry.Value, JObject)
             Dim Platform = CType(CInt(Data("Platform")), ResourcePlatforms)
             If Not Request.Sources.HasFlagF(Platform) Then Continue For
-            If Request.Tag <> "" Then
-                Dim Category = If(Platform = ResourcePlatforms.CurseForge, Request.Tag.BeforeFirst("/"), Request.Tag.AfterLast("/"))
-                If Category = "" OrElse Not Data("Categories").Values(Of String)().Contains(Category) Then Continue For
+            If Request.Tags.Any Then
+                Dim Categories = If(Platform = ResourcePlatforms.CurseForge, Request.CurseForgeTags, Request.ModrinthTags)
+                If Not Categories.Intersect(If(Data("Categories"), New JArray).Values(Of String)()).Any Then Continue For
             End If
-            If Request.GameVersion <> "" AndAlso Not Data("Versions").Values(Of String)().Contains(Request.GameVersion) Then Continue For
+            If Request.GameVersions.Any AndAlso Not Request.GameVersions.Intersect(If(Data("Versions"), New JArray).Values(Of String)()).Any Then Continue For
             Dim Project As ResourceProject = Nothing
             If Not ProjectCache.TryGetValue(CStr(Data("Id")), Project) OrElse Project.Platform <> Platform Then Project = New ResourceProject(Data)
             If Request.ModLoaders <> ModLoaders.None AndAlso (Request.ModLoaders And Project.ModLoaders) = ModLoaders.None Then Continue For

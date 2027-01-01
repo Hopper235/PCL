@@ -46,7 +46,7 @@ Friend NotInheritable Class WindowBackdrop
         Frame = DirectCast(Window.FindName("BorderForm"), Border)
         Body = DirectCast(Window.FindName("PanForm"), Grid)
         Outer = DirectCast(Window.FindName("PanBack"), Grid)
-        Sidebar = DirectCast(Window.FindName("RectLeftBackground"), FrameworkElement)
+        Sidebar = DirectCast(Window.FindName("RectLeftBorder"), FrameworkElement)
         Launch = TryCast(DirectCast(Window.FindName("PanMainLeft"), Border).Child, PageLaunchLeft)
     End Sub
 
